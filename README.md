@@ -5,7 +5,7 @@ Next.js App Router site for BuildLink Solutions Limited. Public copy and setting
 ## Local setup
 
 1. Install Node.js 20.9 or newer, then run `npm install`.
-2. Copy `.env.example` to `.env.local` and set the Supabase project URL and anon/publishable key.
+2. Copy `.env.example` to `.env.local` and set the Supabase project URL and anon/publishable key. To send enquiry emails, also set the Resend values described below.
 3. In the Supabase SQL editor, run all SQL files in `supabase/migrations/` in filename order.
 4. Run `npm run dev` and open `http://localhost:3000`.
 
@@ -35,4 +35,12 @@ Make sure the SQL editor belongs to the same Supabase project configured by `NEX
 
 Import this directory as a Next.js project in Vercel. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the project’s environment variables for Preview and Production, then redeploy. Apply all three SQL migrations to the same Supabase project before enabling the live enquiry form and admin panel.
 
-The form stores submissions but does not send email notifications. Configure a verified company recipient and an email provider separately if automatic notifications are needed.
+## Automated enquiry emails
+
+The enquiry route stores each valid submission in Supabase, then uses Resend to send an internal notification and a receipt confirmation to the customer. Configure these server-only environment variables in `.env.local` and in each Vercel environment:
+
+- `RESEND_API_KEY`: API key from Resend.
+- `RESEND_FROM_EMAIL`: sender address using a domain verified in Resend, for example `BuildLink Solutions <enquiries@yourdomain.com>`.
+- `ENQUIRY_NOTIFICATION_EMAIL`: company inbox that receives new enquiry notifications.
+
+Email delivery failures are logged by the server and do not discard a submission already stored in Supabase. If the email settings are missing, enquiries continue to be stored but no email is sent.

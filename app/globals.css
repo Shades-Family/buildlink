@@ -134,6 +134,9 @@ dialog li { margin: 8px 0; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { z-index: 99; top: 10px; left: 10px; background: #fff; padding: 10px; }
 
+.admin-tab { border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 12px 2px; color: var(--muted); font-size: .9rem; font-weight: 650; }
+.admin-tab[aria-selected="true"] { border-bottom-color: var(--accent-dark); color: var(--ink); }
+
 .admin-shell { min-height: 100vh; background: #f3f2ec; }
 .admin-header { border-bottom: 1px solid var(--line); background: var(--paper); }
 .admin-header-inner { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 20px; }

@@ -17,6 +17,71 @@ function isText(value: unknown): value is string {
 	return typeof value === "string";
 }
 
+async function sendEnquiryEmails(enquiry: Enquiry) {
+	const apiKey = process.env.RESEND_API_KEY;
+	const from = process.env.RESEND_FROM_EMAIL;
+	const recipient = process.env.ENQUIRY_NOTIFICATION_EMAIL;
+	if (!apiKey || !from) {
+		console.warn("Enquiry emails are not configured; set RESEND_API_KEY and RESEND_FROM_EMAIL.");
+		return;
+	}
+
+	const headers = {
+		Authorization: `Bearer ${apiKey}`,
+		"Content-Type": "application/json",
+	};
+	const notification = recipient
+		? fetch("https://api.resend.com/emails", {
+				method: "POST",
+				headers,
+				signal: AbortSignal.timeout(8_000),
+				body: JSON.stringify({
+					from,
+					to: [recipient],
+					reply_to: enquiry.email,
+					subject: `New project enquiry from ${enquiry.name}`,
+					text: [
+						`Name: ${enquiry.name}`,
+						`Company: ${enquiry.company ?? "Not provided"}`,
+						`Email: ${enquiry.email}`,
+						`Phone: ${enquiry.phone ?? "Not provided"}`,
+						`Service: ${enquiry.service}`,
+						"",
+						"Project requirements:",
+						enquiry.details,
+					].join("\n"),
+				}),
+			})
+		: Promise.resolve(null);
+	const confirmation = fetch("https://api.resend.com/emails", {
+		method: "POST",
+		headers,
+		signal: AbortSignal.timeout(8_000),
+		body: JSON.stringify({
+			from,
+			to: [enquiry.email],
+			subject: "We received your project enquiry",
+			text: [
+				`Hi ${enquiry.name},`,
+				"",
+				"Thanks for contacting BuildLink Solutions. We have received your project enquiry and will be in touch soon.",
+				"",
+				"Regards,",
+				"BuildLink Solutions Limited",
+			].join("\n"),
+		}),
+	});
+
+	const results = await Promise.allSettled([notification, confirmation]);
+	for (const result of results) {
+		if (result.status === "rejected") {
+			console.error("Unable to send an enquiry email.", result.reason);
+		} else if (result.value && !result.value.ok) {
+			console.error("Resend rejected an enquiry email.", result.value.status);
+		}
+	}
+}
+
 export async function POST(request: Request) {
 	const contentLength = Number(request.headers.get("content-length") ?? 0);
 	if (contentLength > 12_000) {
@@ -74,6 +139,8 @@ export async function POST(request: Request) {
 		console.error("Unable to store an enquiry in Supabase.", error.code);
 		return NextResponse.json({ error: "Enquiry could not be submitted." }, { status: 500 });
 	}
+
+	await sendEnquiryEmails(enquiry);
 
 	return NextResponse.json({ received: true }, { status: 201 });
 }

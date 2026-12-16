@@ -13,9 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: content.metadata.title,
     description: content.metadata.description,
+    alternates: {
+      canonical: "/",
+    },
     openGraph: {
       title: content.metadata.socialTitle,
       description: content.metadata.socialDescription,
+      url: "https://buildlinksolutions.org",
       type: "website",
       locale: "en_JM",
     },

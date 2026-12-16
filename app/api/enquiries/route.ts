@@ -73,11 +73,22 @@ async function sendEnquiryEmails(enquiry: Enquiry) {
 	});
 
 	const results = await Promise.allSettled([notification, confirmation]);
-	for (const result of results) {
+	for (const [index, result] of results.entries()) {
+		const emailType = index === 0 ? "team notification" : "customer confirmation";
 		if (result.status === "rejected") {
-			console.error("Unable to send an enquiry email.", result.reason);
+			console.error(`Unable to send the ${emailType}.`, result.reason);
 		} else if (result.value && !result.value.ok) {
-			console.error("Resend rejected an enquiry email.", result.value.status);
+			const responseBody: unknown = await result.value.json().catch(() => null);
+			const errorDetails =
+				responseBody && typeof responseBody === "object"
+					? responseBody as { name?: unknown; message?: unknown; statusCode?: unknown }
+					: null;
+			console.error(`Resend rejected the ${emailType}.`, {
+				status: result.value.status,
+				name: typeof errorDetails?.name === "string" ? errorDetails.name : undefined,
+				message: typeof errorDetails?.message === "string" ? errorDetails.message : undefined,
+				statusCode: typeof errorDetails?.statusCode === "number" ? errorDetails.statusCode : undefined,
+			});
 		}
 	}
 }

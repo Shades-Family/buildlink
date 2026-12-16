@@ -6,3 +6,6 @@ build/
 .env.local
 !.env.example
 next-env.d.ts
+.admin/
+app
+.README.md 

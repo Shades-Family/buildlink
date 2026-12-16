@@ -40,7 +40,7 @@ Import this directory as a Next.js project in Vercel. Add `NEXT_PUBLIC_SUPABASE_
 The enquiry route stores each valid submission in Supabase, then uses Resend to send an internal notification and a receipt confirmation to the customer. Configure these server-only environment variables in `.env.local` and in each Vercel environment:
 
 - `RESEND_API_KEY`: API key from Resend.
-- `RESEND_FROM_EMAIL`: sender address using a domain verified in Resend, for example `BuildLink Solutions <enquiries@yourdomain.com>`.
+- `RESEND_FROM_EMAIL`: sender address using a domain verified in Resend, formatted as `BuildLink Solutions <enquiries@yourdomain.com>`. In `.env.local`, quote the full value, for example `RESEND_FROM_EMAIL="BuildLink Solutions <enquiries@yourdomain.com>"`. In Vercel's environment variable editor, enter the value without the surrounding quotes.
 - `ENQUIRY_NOTIFICATION_EMAIL`: company inbox that receives new enquiry notifications.
 
 Email delivery failures are logged by the server and do not discard a submission already stored in Supabase. If the email settings are missing, enquiries continue to be stored but no email is sent.
